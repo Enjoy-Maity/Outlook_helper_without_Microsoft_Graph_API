@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outlook Draft Demo (Local Helper)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.4; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 0.5rem; margin-top: 0.25rem; }
+    textarea { min-height: 120px; }
+    button { margin-top: 1.25rem; padding: 0.6rem 1.2rem; cursor: pointer; }
+    .note { background: #f5f5f5; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.9rem; }
+    .ok { color: #0a5; }
+    .err { color: #b00; }
+    code { font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>Create an Outlook draft (via local helper)</h1>
+  <p class="note">
+    This page calls <code>http://127.0.0.1:8765/create-draft</code> on <strong>your machine</strong>.
+    Start the helper first (<code>outlook_local_helper/helper.py</code>). Django must be served over <strong>HTTP</strong> for local testing to avoid browser mixed-content blocking of localhost HTTP.
+  </p>
+
+  <form id="draftForm">
+    <label for="to">To (semicolon-separated)</label>
+    <input id="to" name="to" type="text" placeholder="user@example.com">
+
+    <label for="cc">Cc</label>
+    <input id="cc" name="cc" type="text" placeholder="optional">
+
+    <label for="bcc">Bcc</label>
+    <input id="bcc" name="bcc" type="text" placeholder="optional">
+
+    <label for="subject">Subject</label>
+    <input id="subject" name="subject" type="text" placeholder="Subject">
+
+    <label for="body">Body (plain text)</label>
+    <textarea id="body" name="body" placeholder="Draft message..."></textarea>
+
+    <button type="submit">Create draft in Outlook</button>
+  </form>
+
+  <p id="status" aria-live="polite"></p>
+
+  <script>
+    const HELPER = 'http://127.0.0.1:8765';
+    const form = document.getElementById('draftForm');
+    const statusEl = document.getElementById('status');
+
+    async function diagnoseFetchFailure() {
+      // 1) CORS-enabled GET: works only if the helper answers with CORS headers.
+      try {
+        const resp = await fetch(HELPER + '/health', { mode: 'cors' });
+        const data = await resp.json().catch(() => ({}));
+        if (data.ok) {
+          return 'The helper IS reachable over CORS, so the POST itself failed. ' +
+                 'Check the helper console window and the browser devtools Network tab.';
+        }
+      } catch (_) { /* fall through */ }
+
+      // 2) no-cors GET: resolves (opaque) if the server is reachable at all, even without CORS.
+      try {
+        await fetch(HELPER + '/health', { mode: 'no-cors' });
+        return 'The helper is running, but the browser BLOCKED the CORS request from this page (' +
+               location.origin + '). The helper echoes any Origin, so restart it with the latest helper.py. ' +
+               'If it persists, a browser extension or policy is blocking calls to 127.0.0.1.';
+      } catch (_) { /* fall through */ }
+
+      return 'The helper is NOT reachable at ' + HELPER + ' from this browser. ' +
+             'Make sure it is running on THIS machine, then open ' + HELPER + '/health in this browser. ' +
+             'If that also fails (but works in a terminal), a proxy or endpoint-security tool is blocking loopback HTTP in the browser.';
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.className = '';
+      statusEl.textContent = 'Sending to local helper...';
+
+      const payload = {
+        to: document.getElementById('to').value,
+        cc: document.getElementById('cc').value,
+        bcc: document.getElementById('bcc').value,
+        subject: document.getElementById('subject').value,
+        body: document.getElementById('body').value,
+        html: false
+      };
+
+      try {
+        const resp = await fetch(HELPER + '/create-draft', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || data.ok === false) {
+          throw new Error(data.error || ('HTTP ' + resp.status));
+        }
+        statusEl.className = 'ok';
+        statusEl.textContent = data.message || 'Draft created. Check Outlook.';
+      } catch (err) {
+        statusEl.className = 'err';
+        statusEl.textContent = 'Failed: ' + (err.message || String(err)) + '  ' + await diagnoseFetchFailure();
+      }
+    });
+  </script>
+</body>
+</html>

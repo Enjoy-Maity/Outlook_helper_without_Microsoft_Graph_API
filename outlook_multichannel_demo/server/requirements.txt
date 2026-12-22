@@ -1,0 +1,5 @@
+Django>=4.2
+# server channel extras (optional):
+# exchangelib>=5.0      EWS transport
+# msal>=1.28            OAuth2 authorization code flow (no Graph)
+# cryptography          encryption of stored refresh tokens

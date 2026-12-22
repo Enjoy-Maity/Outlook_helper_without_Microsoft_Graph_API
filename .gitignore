@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Generated runtime data (never commit)
+*.log
+*.sqlite3
+outlook_multichannel_demo/server/media/
+outlook_multichannel_demo/client_extension/native_host/com.example.outlook_draft_helper.json
+outlook_multichannel_demo/client_extension/native_host/run_host.bat

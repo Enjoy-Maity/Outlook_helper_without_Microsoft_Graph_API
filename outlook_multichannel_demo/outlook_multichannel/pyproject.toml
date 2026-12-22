@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "outlook-multichannel"
+version = "1.0.0"
+description = "Reusable Outlook mail job API core (no Microsoft Graph) with Django, Flask and FastAPI adapters, plus browser-extension/native-host/Office.js client assets."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["outlook", "email", "django", "flask", "fastapi", "office-js", "smtp", "ews", "com"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Framework :: Django",
+    "Framework :: Flask",
+    "Framework :: FastAPI",
+    "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.optional-dependencies]
+django = ["Django>=4.2"]
+flask = ["Flask>=3.0"]
+fastapi = ["fastapi>=0.100", "python-multipart>=0.0.7"]
+oauth = ["msal>=1.20", "cryptography>=41"]
+ews = ["exchangelib>=5"]
+all = [
+    "Django>=4.2",
+    "Flask>=3.0",
+    "fastapi>=0.100",
+    "python-multipart>=0.0.7",
+    "msal>=1.20",
+    "cryptography>=41",
+    "exchangelib>=5",
+]
+
+[project.scripts]
+outlook-multichannel = "outlook_multichannel.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+outlook_multichannel = [
+    "assets/**/*",
+    "integrations/django/migrations/*.py",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

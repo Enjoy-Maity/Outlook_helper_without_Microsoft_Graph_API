@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Outlook add-in manifest template for the "addin" channel.
+
+  Rendered by outlook_multichannel.render_addin_manifest(origin, ...) or edit
+  the placeholders manually:
+    {{ORIGIN}}          e.g. https://mail.example.com
+    {{API_PREFIX}}      default /api/outlook
+    {{ADDIN_ID}}        stable GUID (generated from origin + display name)
+    {{DISPLAY_NAME}}, {{DESCRIPTION}}, {{PROVIDER_NAME}}
+
+  The task pane is served by the integration adapter at
+  {{ORIGIN}}{{API_PREFIX}}/addin/ and its icons/assets under
+  {{ORIGIN}}{{API_PREFIX}}/assets/addin/.
+-->
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="MailApp">
+
+  <Id>{{ADDIN_ID}}</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>{{PROVIDER_NAME}}</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="{{DISPLAY_NAME}}"/>
+  <Description DefaultValue="{{DESCRIPTION}}"/>
+  <IconUrl DefaultValue="{{ORIGIN}}{{API_PREFIX}}/assets/addin/icons/icon128.png"/>
+  <HighResolutionIconUrl DefaultValue="{{ORIGIN}}{{API_PREFIX}}/assets/addin/icons/icon128.png"/>
+  <SupportUrl DefaultValue="{{ORIGIN}}/"/>
+  <AppDomains>
+    <AppDomain>{{ORIGIN}}</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.5"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="{{ORIGIN}}{{API_PREFIX}}/addin/"/>
+      </DesktopSettings>
+    </Form>
+    <Form xsi:type="ItemEdit">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="{{ORIGIN}}{{API_PREFIX}}/addin/"/>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadWriteItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
+  </Rule>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Requirements>
+      <bt:Sets DefaultMinVersion="1.5">
+        <bt:Set Name="Mailbox"/>
+      </bt:Sets>
+    </Requirements>
+    <Hosts>
+      <Host xsi:type="MailHost">
+        <DesktopFormFactor>
+          <FunctionFile resid="taskpane.url"/>
+          <ExtensionPoint xsi:type="MessageReadCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="readGroup">
+                <Label resid="groupLabel"/>
+                <Control xsi:type="Button" id="readTaskpaneButton">
+                  <Label resid="taskpaneButtonLabel"/>
+                  <Supertip>
+                    <Title resid="taskpaneButtonLabel"/>
+                    <Description resid="taskpaneButtonTooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon16"/>
+                    <bt:Image size="32" resid="icon32"/>
+                    <bt:Image size="80" resid="icon80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>ButtonId1</TaskpaneId>
+                    <SourceLocation resid="taskpane.url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+          <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="composeGroup">
+                <Label resid="groupLabel"/>
+                <Control xsi:type="Button" id="composeTaskpaneButton">
+                  <Label resid="taskpaneButtonLabel"/>
+                  <Supertip>
+                    <Title resid="taskpaneButtonLabel"/>
+                    <Description resid="taskpaneButtonTooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon16"/>
+                    <bt:Image size="32" resid="icon32"/>
+                    <bt:Image size="80" resid="icon80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>ButtonId1</TaskpaneId>
+                    <SourceLocation resid="taskpane.url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="icon16" DefaultValue="{{ORIGIN}}{{API_PREFIX}}/assets/addin/icons/icon16.png"/>
+        <bt:Image id="icon32" DefaultValue="{{ORIGIN}}{{API_PREFIX}}/assets/addin/icons/icon32.png"/>
+        <bt:Image id="icon80" DefaultValue="{{ORIGIN}}{{API_PREFIX}}/assets/addin/icons/icon80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="taskpane.url" DefaultValue="{{ORIGIN}}{{API_PREFIX}}/addin/"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="groupLabel" DefaultValue="Outlook Multichannel"/>
+        <bt:String id="taskpaneButtonLabel" DefaultValue="Open task pane"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="taskpaneButtonTooltip" DefaultValue="Create, fill or reply with mail jobs from your web application."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

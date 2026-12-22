@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Outlook add-in manifest for the "add-in" channel.
+
+  BEFORE SIDELOADING: replace every occurrence of https://localhost:8443
+  with the HTTPS origin where your Django app is reachable from Outlook.
+  Office add-ins are expected to be served over HTTPS (a trusted dev cert
+  on localhost works for testing on the same machine).
+-->
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="MailApp">
+
+  <Id>3f9d2b8a-6c4e-4a1f-8e7d-2b5c9a1f4d63</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>OpenCode Demo</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Outlook Multichannel Demo"/>
+  <Description DefaultValue="Django-backed Outlook add-in demo: compose, reply and attachments without Microsoft Graph."/>
+  <IconUrl DefaultValue="https://localhost:8443/static/maildemo/icon128.png"/>
+  <HighResolutionIconUrl DefaultValue="https://localhost:8443/static/maildemo/icon128.png"/>
+  <SupportUrl DefaultValue="https://localhost:8443/"/>
+  <AppDomains>
+    <AppDomain>https://localhost:8443</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.5"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://localhost:8443/addin/"/>
+      </DesktopSettings>
+    </Form>
+    <Form xsi:type="ItemEdit">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://localhost:8443/addin/"/>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadWriteItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
+  </Rule>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Requirements>
+      <bt:Sets DefaultMinVersion="1.5">
+        <bt:Set Name="Mailbox"/>
+      </bt:Sets>
+    </Requirements>
+    <Hosts>
+      <Host xsi:type="MailHost">
+        <DesktopFormFactor>
+          <FunctionFile resid="taskpane.url"/>
+          <ExtensionPoint xsi:type="MessageReadCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="readGroup">
+                <Label resid="groupLabel"/>
+                <Control xsi:type="Button" id="readTaskpaneButton">
+                  <Label resid="taskpaneButtonLabel"/>
+                  <Supertip>
+                    <Title resid="taskpaneButtonLabel"/>
+                    <Description resid="taskpaneButtonTooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon16"/>
+                    <bt:Image size="32" resid="icon32"/>
+                    <bt:Image size="80" resid="icon80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>ButtonId1</TaskpaneId>
+                    <SourceLocation resid="taskpane.url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+          <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="composeGroup">
+                <Label resid="groupLabel"/>
+                <Control xsi:type="Button" id="composeTaskpaneButton">
+                  <Label resid="taskpaneButtonLabel"/>
+                  <Supertip>
+                    <Title resid="taskpaneButtonLabel"/>
+                    <Description resid="taskpaneButtonTooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon16"/>
+                    <bt:Image size="32" resid="icon32"/>
+                    <bt:Image size="80" resid="icon80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>ButtonId1</TaskpaneId>
+                    <SourceLocation resid="taskpane.url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="icon16" DefaultValue="https://localhost:8443/static/maildemo/icon128.png"/>
+        <bt:Image id="icon32" DefaultValue="https://localhost:8443/static/maildemo/icon128.png"/>
+        <bt:Image id="icon80" DefaultValue="https://localhost:8443/static/maildemo/icon128.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="taskpane.url" DefaultValue="https://localhost:8443/addin/"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="groupLabel" DefaultValue="Multichannel Demo"/>
+        <bt:String id="taskpaneButtonLabel" DefaultValue="Open task pane"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="taskpaneButtonTooltip" DefaultValue="Create, fill or reply with mail jobs from the Django demo app."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

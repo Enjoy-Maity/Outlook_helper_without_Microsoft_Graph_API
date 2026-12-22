@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="outlook-api-base" content="{{API_BASE}}">
+  <title>Outlook Multichannel</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; line-height: 1.4; }
+    fieldset { border: 1px solid #ccc; border-radius: 8px; margin-top: 1rem; }
+    legend { font-weight: 700; padding: 0 0.4rem; }
+    label { display: block; margin-top: 0.75rem; font-weight: 600; }
+    input[type=text], input[type=url], input[type=number], select, textarea { width: 100%; box-sizing: border-box; padding: 0.5rem; margin-top: 0.25rem; }
+    textarea { min-height: 110px; }
+    [hidden] { display: none !important; }
+    .channels { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+    .channels label { font-weight: 400; margin-top: 0; }
+    .body-mode { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.25rem; }
+    .body-mode label { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 400; margin-top: 0; }
+    #htmlEditorWrap { margin-top: 0.35rem; border: 1px solid #bbb; border-radius: 6px; overflow: hidden; }
+    #htmlToolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.4rem; background: #f5f5f5; border-bottom: 1px solid #ddd; }
+    #htmlToolbar .tb-group { display: inline-flex; align-items: center; gap: 0.3rem; padding-right: 0.4rem; border-right: 1px solid #ddd; }
+    #htmlToolbar .tb-group:last-child { border-right: 0; padding-right: 0; }
+    #htmlToolbar button { margin-top: 0; padding: 0.25rem 0.5rem; font-size: 0.85rem; cursor: pointer; }
+    #htmlToolbar input[type=number] { margin-top: 0; width: 3.2rem; padding: 0.25rem; }
+    #htmlToolbar input[type=text] { margin-top: 0; width: 14rem; padding: 0.25rem; }
+    #htmlToolbar label { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 400; font-size: 0.8rem; margin-top: 0; }
+    .rich-editor { min-height: 140px; max-height: 420px; overflow: auto; padding: 0.6rem 0.75rem; background: #fff; line-height: 1.45; }
+    .rich-editor:focus { outline: 2px solid #7aa7ff; outline-offset: -2px; }
+    .rich-editor table { width: 100%; border-collapse: collapse; margin: 0.4rem 0; font-size: 0.9rem; }
+    .rich-editor td, .rich-editor th { border: 1px solid #999; padding: 6px; vertical-align: top; }
+    .rich-editor img { max-width: 100%; height: auto; }
+    .editor-hint { font-size: 0.78rem; color: #555; padding: 0.3rem 0.6rem; background: #fafafa; border-top: 1px solid #eee; }
+    button { margin-top: 1rem; padding: 0.6rem 1.2rem; cursor: pointer; }
+    .note { background: #f5f5f5; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.9rem; }
+    .ok { color: #0a5; } .err { color: #b00; }
+    #log { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pre-wrap; margin-top: 0.75rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+  <h1>Outlook Multichannel</h1>
+  <p class="note">
+    One API, three ways to get mail into Outlook without Microsoft Graph:
+    <strong>client</strong> (browser extension + native host or background helper &rarr; Outlook COM),
+    <strong>add-in</strong> (Office.js task pane) and <strong>server</strong> (SMTP/EWS, dry-run by default).
+  </p>
+
+  <p id="bridgeStatus" class="note">Extension bridge: checking&hellip;</p>
+
+  <form id="mailForm" method="post">
+    <fieldset>
+      <legend>Channel</legend>
+      <div class="channels">
+        <label><input type="radio" name="channel" value="client" checked> Client (Outlook COM)</label>
+        <label><input type="radio" name="channel" value="addin"> Add-in (Office.js)</label>
+        <label><input type="radio" name="channel" value="server"> Server (SMTP/EWS)</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Message</legend>
+      <label for="action">Action</label>
+      <select id="action" name="action">
+        <option value="create">Create draft</option>
+        <option value="send">Send</option>
+        <option value="reply">Reply</option>
+      </select>
+
+      <label for="to">To (semicolon or comma separated)</label>
+      <input id="to" name="to" type="text" placeholder="user@example.com">
+
+      <label for="cc">Cc</label>
+      <input id="cc" name="cc" type="text" placeholder="optional">
+
+      <label for="bcc">Bcc</label>
+      <input id="bcc" name="bcc" type="text" placeholder="optional">
+
+      <label for="subject">Subject</label>
+      <input id="subject" name="subject" type="text">
+
+      <label for="body">Body</label>
+      <div class="body-mode" role="radiogroup" aria-label="Body format">
+        <label><input type="radio" name="body_is_html" value="0" checked> Plain text</label>
+        <label><input type="radio" name="body_is_html" value="1"> HTML (formatting, tables, images)</label>
+      </div>
+      <div id="htmlEditorWrap" hidden>
+        <div id="htmlToolbar" role="toolbar" aria-label="HTML body toolbar">
+          <span class="tb-group">
+            <button type="button" data-cmd="bold" title="Bold"><strong>B</strong></button>
+            <button type="button" data-cmd="italic" title="Italic"><em>I</em></button>
+            <button type="button" data-cmd="underline" title="Underline"><u>U</u></button>
+            <button type="button" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+          </span>
+          <span class="tb-group">
+            <button type="button" data-cmd="formatBlock" data-value="H2" title="Heading 2">H2</button>
+            <button type="button" data-cmd="formatBlock" data-value="H3" title="Heading 3">H3</button>
+            <button type="button" data-cmd="formatBlock" data-value="P" title="Normal paragraph">P</button>
+            <button type="button" data-cmd="insertUnorderedList" title="Bulleted list">List</button>
+            <button type="button" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+          </span>
+          <span class="tb-group">
+            <label>Rows <input id="tableRows" type="number" min="1" max="20" value="3"></label>
+            <label>Cols <input id="tableCols" type="number" min="1" max="20" value="3"></label>
+            <button type="button" id="insertTableBtn" title="Insert a table at the cursor">Insert table</button>
+          </span>
+          <span class="tb-group">
+            <input id="imageUrlInput" type="text" placeholder="Image URL (https://...)" aria-label="Image URL">
+            <button type="button" id="insertImageUrlBtn" title="Insert image from URL">Image URL</button>
+            <button type="button" id="insertImageFileBtn" title="Insert local image as inline image">Image file</button>
+            <input id="editorImageFile" type="file" accept="image/*" multiple hidden>
+          </span>
+          <span class="tb-group">
+            <button type="button" id="toggleSourceBtn" aria-pressed="false">HTML source</button>
+          </span>
+        </div>
+        <div id="richEditor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="HTML body"></div>
+        <div class="editor-hint">
+          Local images are embedded inline (CID) in the message; images by URL stay remote.
+          Use "HTML source" to edit or paste raw HTML with &lt;table&gt; / &lt;img&gt; markup directly.
+        </div>
+      </div>
+      <textarea id="body" name="body" aria-label="Body"></textarea>
+
+      <label for="in_reply_to">Reply search: Subject or Message-ID (In-Reply-To)</label>
+      <input id="in_reply_to" name="in_reply_to" type="text" placeholder="Test_2 or <...@...>">
+
+      <label for="reply_target">Reply target (reply action)</label>
+      <select id="reply_target" name="reply_target">
+        <option value="current">Currently selected/open mail in Outlook</option>
+        <option value="search">Search mailbox (Message-ID / subject + recency)</option>
+      </select>
+
+      <label for="reply_match">Reply matching (reply action, search target)</label>
+      <select id="reply_match" name="reply_match">
+        <option value="message_id">Message-ID (In-Reply-To above)</option>
+        <option value="subject">Subject + recency</option>
+      </select>
+
+      <label for="subject_match">Subject match mode (search by subject)</label>
+      <select id="subject_match" name="subject_match">
+        <option value="endswith" selected>Ends with (default)</option>
+        <option value="startswith">Starts with</option>
+        <option value="contains">Contains</option>
+        <option value="exact">Exact</option>
+      </select>
+
+      <label for="reply_within_days">Only match messages from the last N days</label>
+      <input id="reply_within_days" name="reply_within_days" type="number" min="1" max="365" value="7">
+
+      <label for="reply_mode">Reply style (reply action)</label>
+      <select id="reply_mode" name="reply_mode">
+        <option value="reply">Reply</option>
+        <option value="reply_all">Reply all</option>
+      </select>
+
+      <label for="recipient_mode">Recipients on the reply</label>
+      <select id="recipient_mode" name="recipient_mode">
+        <option value="keep">Keep original recipients (To/Cc fields ignored)</option>
+        <option value="replace">Replace with To/Cc/Bcc fields above</option>
+        <option value="add">Add To/Cc/Bcc fields to original recipients</option>
+      </select>
+
+      <label for="attachments">Attachments</label>
+      <input id="attachments" name="attachments" type="file" multiple>
+
+      <button type="submit">Run job</button>
+    </fieldset>
+  </form>
+
+  <div id="log" aria-live="polite"></div>
+
+  <h2>Server channel OAuth (Exchange Online)</h2>
+  <p class="note">
+    Connect a mailbox once with OAuth (authorization code flow). Requires <code>OAUTH_CLIENT_ID</code> /
+    <code>OAUTH_CLIENT_SECRET</code> and <code>MAIL_TOKEN_KEY</code>; refresh tokens are stored encrypted.
+  </p>
+  <ul id="tokensList"><li>Loading&hellip;</li></ul>
+  <p>
+    <a href="{{API_BASE}}/oauth/start/smtp/">Connect SMTP</a> |
+    <a href="{{API_BASE}}/oauth/start/imap/">Connect IMAP</a> |
+    <a href="{{API_BASE}}/oauth/start/ews/">Connect EWS</a>
+  </p>
+
+  <h2>Recent jobs</h2>
+  <table>
+    <thead><tr><th>#</th><th>Channel</th><th>Action</th><th>Subject</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody id="jobsBody"><tr><td colspan="6">Loading&hellip;</td></tr></tbody>
+  </table>
+
+  <script src="{{ASSET_BASE}}/web/rich-editor.js"></script>
+  <script src="{{ASSET_BASE}}/web/outlook-bridge.js"></script>
+  <script src="{{ASSET_BASE}}/web/app.js"></script>
+</body>
+</html>

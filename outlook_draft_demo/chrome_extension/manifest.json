@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Outlook Draft Helper",
+  "version": "1.0.0",
+  "description": "Create Outlook drafts from the browser via a locally installed native host.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAup7DLKekYvLxN1/0H+t7E7CzGQqvEhmWfAY3Yk8OiPD5ZXK93nDnbGiEMDB38Jdz+e2OVUojPPRH/4IXvjpAwSc//kwen559SCOzpzwxnBUc8tqr+mQRm/Tdsciyp7Qz2DPaNJWMoi0OST4FyLTMNs54vxOWkRFkheIqbH6GDegBSw/PXaZd3Q7il5WqzYsildJDMtE73WRvR1F2yqU9/IHRbR9arW+sdEwHBWFE33HpTi0glcp6gTxQ6sBkzfcUgsYA8drP2ZAQ50+6lobg6H2Q7yKKdPLXc8yX6maNVzhy3wyoOrqX23D9BHQusCCEPcnzp1Fg8i5u2iP3Y7mPeQIDAQAB",
+  "permissions": ["nativeMessaging"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Outlook Draft Helper"
+  }
+}

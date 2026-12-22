@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Outlook Draft Helper</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.4; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 0.5rem; margin-top: 0.25rem; }
+    textarea { min-height: 120px; }
+    button { margin-top: 1.25rem; padding: 0.6rem 1.2rem; cursor: pointer; }
+    .row { display: flex; gap: 0.75rem; align-items: center; margin-top: 1.25rem; }
+    .note { background: #f5f5f5; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.9rem; }
+    .ok { color: #0a5; }
+    .err { color: #b00; }
+    code { font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>Outlook Draft Helper</h1>
+  <p class="note">
+    This extension talks to a <strong>native host</strong> installed on this PC
+    (<code>native_host/install.ps1</code>), which creates the draft in your desktop Outlook.
+    It does not send mail automatically.
+  </p>
+
+  <form id="draftForm">
+    <label for="to">To (semicolon-separated)</label>
+    <input id="to" type="text" placeholder="user@example.com">
+
+    <label for="cc">Cc</label>
+    <input id="cc" type="text" placeholder="optional">
+
+    <label for="bcc">Bcc</label>
+    <input id="bcc" type="text" placeholder="optional">
+
+    <label for="subject">Subject</label>
+    <input id="subject" type="text" placeholder="Subject">
+
+    <label for="body">Body (plain text)</label>
+    <textarea id="body" placeholder="Draft message..."></textarea>
+
+    <div class="row">
+      <button type="submit">Create draft in Outlook</button>
+      <button type="button" id="pingBtn">Test connection</button>
+    </div>
+  </form>
+
+  <p id="status" aria-live="polite"></p>
+
+  <script src="ui.js"></script>
+</body>
+</html>

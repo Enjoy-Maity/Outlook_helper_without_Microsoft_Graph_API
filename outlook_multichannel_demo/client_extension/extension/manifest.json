@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Outlook Native Bridge",
+  "version": "1.1.0",
+  "description": "Bridges the Django multichannel demo page to Outlook via a native host or the local background helper.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAup7DLKekYvLxN1/0H+t7E7CzGQqvEhmWfAY3Yk8OiPD5ZXK93nDnbGiEMDB38Jdz+e2OVUojPPRH/4IXvjpAwSc//kwen559SCOzpzwxnBUc8tqr+mQRm/Tdsciyp7Qz2DPaNJWMoi0OST4FyLTMNs54vxOWkRFkheIqbH6GDegBSw/PXaZd3Q7il5WqzYsildJDMtE73WRvR1F2yqU9/IHRbR9arW+sdEwHBWFE33HpTi0glcp6gTxQ6sBkzfcUgsYA8drP2ZAQ50+6lobg6H2Q7yKKdPLXc8yX6maNVzhy3wyoOrqX23D9BHQusCCEPcnzp1Fg8i5u2iP3Y7mPeQIDAQAB",
+  "permissions": ["nativeMessaging"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/*",
+        "http://localhost/*",
+        "https://127.0.0.1/*",
+        "https://localhost/*"
+      ],
+      "js": ["content_bridge.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
