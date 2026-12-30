@@ -23,6 +23,7 @@ OUTLOOK_HELPER_LOG_DIR environment variable).
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import sys
@@ -74,12 +75,32 @@ except ImportError:  # pragma: no cover - source checkout layout
 
 # Optional CORS allowlist: comma-separated origins, e.g.
 #   OUTLOOK_HELPER_ALLOWED_ORIGINS=https://mailapp.example.com,http://127.0.0.1:8000
-# When unset, any origin is accepted (same behaviour as the original helper).
+# When unset, only loopback and private-network origins are accepted so a public
+# website cannot drive Outlook through the helper.
 ALLOWED_ORIGINS = [
     item.strip().rstrip("/")
     for item in os.environ.get("OUTLOOK_HELPER_ALLOWED_ORIGINS", "").split(",")
     if item.strip()
 ]
+
+
+def _origin_host_is_local(origin: str) -> bool:
+    """True for localhost, loopback and RFC1918/link-local origins."""
+    from urllib.parse import urlparse
+
+    try:
+        host = (urlparse(origin).hostname or "").lower()
+    except ValueError:
+        return False
+    if not host:
+        return False
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return address.is_loopback or address.is_private or address.is_link_local
 
 _log_lock = threading.Lock()
 _mutex_handle = None
@@ -142,10 +163,12 @@ class Handler(BaseHTTPRequestHandler):
         return (self.headers.get("Origin") or "").rstrip("/")
 
     def _origin_allowed(self) -> bool:
-        if not ALLOWED_ORIGINS:
-            return True
         origin = self._origin()
-        return (not origin) or origin in ALLOWED_ORIGINS
+        if not origin:
+            return True
+        if ALLOWED_ORIGINS:
+            return origin in ALLOWED_ORIGINS
+        return _origin_host_is_local(origin)
 
     def _set_cors_headers(self) -> None:
         origin = self._origin()

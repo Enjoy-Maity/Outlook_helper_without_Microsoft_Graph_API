@@ -22,6 +22,7 @@ outlook_multichannel_demo/
 │   ├── extension/                    Chrome/Edge MV3 extension (icons, content bridge, service worker)
 │   ├── native_host/                  Python native messaging host + source install.ps1/uninstall.ps1
 │   ├── local_helper/                 helper.py: loopback HTTP fallback (127.0.0.1:8765)
+│   ├── installer/                    one-click per-user installer (GUI + --silent: browsers, startup, helper)
 │   ├── packaging/                    build_package.py, installer/uninstaller scripts, CLIENT_README.md
 │   └── dist/
 │       ├── OutlookNativeBridge-1.1.0.zip          ready-to-give client package (helper exe + native host exe + extension zip + installers + README)
@@ -141,6 +142,10 @@ The packaged exes are self-contained: **the client does not need Python or admin
 1. **Copy `OutlookNativeBridge-1.1.0.zip`** to the client PC and **extract it completely** to a folder (e.g. Desktop). Do not run the installer from inside the zip.
 2. Make sure **classic Outlook has been opened and signed in** at least once on that PC.
 3. **Run `Install-OutlookBridge.cmd`** from the extracted `OutlookNativeBridge-1.1.0` folder (double-click; if SmartScreen appears choose *More info → Run anyway* only if allowed by your organisation).
+   Or, from a source checkout, run the Python installer
+   (`python client_extension\installer\outlook_bridge_installer.py`): it detects
+   Chrome-based browsers, registers the native host for each selected one,
+   starts the helper now and at sign-in, and opens the extension pages.
    Or from PowerShell:
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-OutlookBridge.ps1
